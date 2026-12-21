@@ -43,6 +43,14 @@ jobs:
           go install honnef.co/go/tools/cmd/staticcheck@latest
           "$(go env GOPATH)/bin/staticcheck" ./...
 
+      - name: govulncheck
+        # Covers the Go stdlib and advisories Dependabot does not see. Install
+        # with any toolchain, but scan with the project's so the stdlib checked
+        # is the one release builds ship.
+        run: |
+          GOTOOLCHAIN=auto go install golang.org/x/vuln/cmd/govulncheck@latest
+          "$(go env GOPATH)/bin/govulncheck" ./...
+
       - name: go test
         # -cover triggers `go: no such tool "covdata"` on packages without
         # _test.go files under actions/setup-go's install. Keep -race for the
